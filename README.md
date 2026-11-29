@@ -119,8 +119,12 @@ run them where the corpus is (on Colab, with Drive mounted; it reads `data/raw/`
 modifies nothing):
 
 ```bash
-python tools/export_m2_edge_cases.py /content/drive/MyDrive/arxiv-project
+python tools/export_m2_edge_cases.py /content/drive/MyDrive/arxiv-project \
+    --out /content/drive/MyDrive/arxiv-project/logs/m2_edge
 ```
+
+An interrupted run is resumed by the same command (`m2_edge_checkpoint.jsonl` in `--out`). Copy the two CSV
+files from `--out` into `data/` when it reports that all papers are done.
 
 It writes `m2_edge_cases.csv` (one row per version with LaTeX) and `m2_bib_fields.csv` (fields present per
 reference source). Sections 3.6 and 3.7 of chapter 3 appear only when these two files are in `data/`.
