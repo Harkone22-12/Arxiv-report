@@ -7,11 +7,16 @@ built. Set REPORT_DATA_DIR to read them from another folder.
 
 import json
 import os
+import sys
 from pathlib import Path
 
 import pandas as pd
-from IPython.display import HTML, Markdown, display
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import report_html  # noqa: E402  (shared HTML rendering, at the root of the book)
+from IPython.display import HTML, display
+
+FOLDER = "milestone1"   # for the links of the generated text (report_html)
 DATA_DIR = Path(os.environ.get("REPORT_DATA_DIR", Path(__file__).resolve().parent.parent / "data"))
 REQUIRED = ("benchmark.json", "benchmark_sessions.jsonl", "performance.json", "papers.csv", "run_history.jsonl",
             "metadata.csv", "versions.csv", "download_events.csv", "references_log.csv",
@@ -77,15 +82,13 @@ def show(fig, height=380, margin=None):
 
 
 def md(text):
-    """Show generated text as Markdown (numbers are filled in at build time)."""
-    display(Markdown(text))
+    """Show generated text (Markdown, numbers filled in at build time) as HTML; see report_html.py."""
+    report_html.md(text, FOLDER)
 
 
 def table(frame, caption, formats=None, index=False):
     """Show a DataFrame as a numbered table: caption above, thousands separators, optional formats."""
-    md(f"*{caption}*")
-    styler = frame.style.format(formats or {}, thousands=",", na_rep="–")
-    display(styler if index else styler.hide(axis="index"))
+    report_html.table(frame, caption, FOLDER, formats, index)
 
 
 def collapsible_table(frame, summary, max_height=340):
@@ -99,7 +102,7 @@ def collapsible_table(frame, summary, max_height=340):
 
 
 def figure_caption(caption):
-    md(f"*{caption}*")
+    report_html.caption(caption, FOLDER)
 
 
 def range_of(arxiv_id):

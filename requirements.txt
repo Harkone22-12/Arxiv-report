@@ -4,3 +4,4 @@ jupyter-server
 pandas
 matplotlib
 plotly
+markdown
