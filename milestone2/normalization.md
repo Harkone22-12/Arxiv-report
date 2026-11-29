@@ -88,4 +88,4 @@ masked and restored afterwards:
 
 A fragment shorter than three characters is joined to the previous sentence. Of the 70 self-tests of the
 notebook, 35 are sentence-splitting cases (the statement asks for at least 30); the others cover macro
-expansion (7), cleanup (20) and math (6).
+expansion (7), cleanup (20) and math (8).

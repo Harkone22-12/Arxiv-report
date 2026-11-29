@@ -78,9 +78,16 @@ def md(text, folder):
 
 
 def caption(text, folder):
-    """The caption of a table (above it) or of a figure (below it), in italics."""
+    """The caption of a table (above it) or of a figure (below it), in italics.
+
+    A caption that starts with "Table 3.2" or "Figure 3.2" gets the anchor `table-3-2` / `figure-3-2`, so other
+    pages can link to it (`statistics.ipynb#table-3-2`).
+    """
     body = to_html(text, folder).removeprefix("<p>").removesuffix("</p>")
-    display(HTML(f'<p class="caption" style="font-style:italic;color:#55534e;margin:0.4em 0;">{body}</p>'))
+    number = re.match(r"\s*(Table|Figure)\s+(\d+(?:\.\d+)*)", text)
+    anchor = f' id="{number.group(1).lower()}-{number.group(2).replace(".", "-")}"' if number else ""
+    display(HTML(f'<p class="caption"{anchor} style="font-style:italic;color:#55534e;margin:0.4em 0;">'
+                 f"{body}</p>"))
 
 
 def table(frame, caption_text, folder, formats=None, index=False):

@@ -1,3 +1,9 @@
+---
+kernelspec:
+  name: python3
+  display_name: Python 3
+---
+
 # 2.4 Reference metadata
 
 *Author: Lưu Minh Quân · code: `src/03_references.ipynb`*
@@ -26,11 +32,39 @@ source downloads. The batch endpoint returns the same reference lists (checked o
 `hep-th/9711200` and `2303.18223`, a survey with 462 references), and a 429 now delays 100 papers by a few
 seconds instead of one paper.
 
-| | One request per paper | Batch of 100 papers |
-|---|---:|---:|
-| Requests for 20,000 papers | 20,000 | about 200 |
-| Measured time per paper (test runs, 2 Nov 2026) | 12.5 s (90 papers) | 0.11 s (1,000 papers) |
-| Effect of one HTTP 429 | one paper waits | 100 papers wait a few seconds |
+```{code-cell} python
+:tags: [remove-input]
+import json
+
+import pandas as pd
+
+import report_data as rd
+
+tests = json.loads((rd.DATA_DIR / "m1_reference_tests.json").read_text(encoding="utf-8"))["runs"]
+log = pd.read_csv(rd.DATA_DIR / "references_log.csv")
+papers = log["id"].nunique()
+# A failed request never overwrites a saved references.json, so a paper is done once one attempt succeeded.
+answered = log[log["status"] == "ok"].drop_duplicates("id", keep="last")
+done = log[log["status"].isin(["ok", "not_found"])].drop_duplicates("id", keep="last")
+full_per_paper = log["seconds"].sum() / papers
+one, batch = tests
+rd.table(pd.DataFrame({
+    "": ["Requests for 20,000 papers", "Time per paper", "Papers measured", "Effect of one HTTP 429"],
+    "One request per paper (test)": [f"{one['requests_for_20000']:,}", f"{one['seconds_per_paper']:.2f} s",
+                                     f"{one['papers']:,}", "one paper waits"],
+    "Batch of 100 (test)": [f"about {batch['requests_for_20000']:,}", f"{batch['seconds_per_paper']:.2f} s",
+                            f"{batch['papers']:,}", "100 papers wait a few seconds"],
+    "Batch of 100 (full run, from the log)": [
+        f"about {len(log) // 100:,} (log rows / 100 papers per batch, retries included)",
+        f"{full_per_paper:.2f} s (all attempts), {done['seconds'].mean():.2f} s (successful attempt)",
+        f"{papers:,}", "the batch is retried after its back-off"],
+}), "Table 2.1 – One request per paper against batches of 100 papers (test runs of 2 Nov 2026, and the full "
+    "run from `references_log.csv`)")
+rd.md(f"Over the full run, Semantic Scholar returned a reference list for **{len(answered):,}** of "
+      f"{papers:,} papers. Counting every attempt, including the batches refused with HTTP 429 "
+      f"and asked again, reference collection cost **{full_per_paper:.2f} s per paper**, about "
+      f"**{one['seconds_per_paper'] / full_per_paper:.0f}×** less than the one-request-per-paper client.")
+```
 
 ## 2.4.2 Two traps of the batch endpoint
 

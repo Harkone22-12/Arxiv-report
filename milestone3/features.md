@@ -69,9 +69,9 @@ regression).
 | | `f_n_cites` *(row-const)* | Distinct M2 elements citing this key | Heavily cited entries are core related works |
 | **Experimental** | `f_pos_diff` | $\|position/m - ref\_position/n\|$ | Tests whether bibliography order correlates with S2 list order |
 
-**Row-constant features.** Five features (`f_has_arxiv_hint`, `f_year_missing`, `f_venue_arxiv`, `f_margin`,
-`f_n_candidates`, plus `f_n_cites`—six in `m3_feature_report.csv`) are constant across all candidates of one
-entry. They cannot rank candidates alone (their standalone MRR@5 reflects only the deterministic tie-break
+**Row-constant features.** Six features (`f_has_arxiv_hint`, `f_year_missing`, `f_venue_arxiv`, `f_margin`,
+`f_n_candidates` and `f_n_cites`, as listed in `m3_feature_report.csv`) are constant across all candidates of
+one entry. They cannot rank candidates alone (their standalone MRR@5 reflects only the deterministic tie-break
 order), but provide context for learned models and for NIL detection.
 
 **Data-backed feature justification.** As plotted in chapter [3.4](statistics.ipynb), `f_raw_tfidf` alone

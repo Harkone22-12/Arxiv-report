@@ -1,0 +1,62 @@
+{
+  "description": "Measured effect of the two parser fixes after the first full run (13.7). Each number comes from a comparison of the outputs of two parser versions on the same files: the 13.7/13.8 comparison on a local copy of the corpus (22 Nov 2026) and the 13.8/13.9 comparison on the 190 REVTeX papers (27 Nov 2026), as written in the run notes of src/15_run_parsing.ipynb.",
+  "versions": [
+    {
+      "parser": "13.7",
+      "date": "2026-11-21",
+      "change": "First full run on all 20,000 papers",
+      "notebooks": "10, 11, 12",
+      "papers_flagged": 20000,
+      "papers_changed": null,
+      "check": "-"
+    },
+    {
+      "parser": "13.8",
+      "date": "2026-11-22",
+      "change": "CR-only line ends (10); nested macro definitions (11)",
+      "notebooks": "10, 11",
+      "papers_flagged": 1775,
+      "papers_changed": 436,
+      "check": "random sample of 300 other papers: 300/300 unchanged"
+    },
+    {
+      "parser": "13.9",
+      "date": "2026-11-27",
+      "change": "REVTeX \\bibinfo fields of \\bibitem (12)",
+      "notebooks": "12",
+      "papers_flagged": 190,
+      "papers_changed": 190,
+      "check": "non-REVTeX sample 128/128 and the 20 manually labelled papers 20/20 unchanged"
+    }
+  ],
+  "fixes": [
+    {
+      "parser": "13.8",
+      "metric": "Versions without a root (CR-only files read as one line)",
+      "before": 9,
+      "after": 7,
+      "short": "versions without a root"
+    },
+    {
+      "parser": "13.8",
+      "metric": "Versions whose \\begin{document} was lost after a nested macro definition",
+      "before": 231,
+      "after": 0,
+      "short": "lost begin-document"
+    },
+    {
+      "parser": "13.9",
+      "metric": "BibTeX entries with a macro name in title or authors",
+      "before": 10727,
+      "after": 0,
+      "short": "entries with macro names"
+    },
+    {
+      "parser": "13.9",
+      "metric": "BibTeX entries with extracted authors (190 REVTeX papers)",
+      "before": 6282,
+      "after": 11325,
+      "short": "entries with authors"
+    }
+  ]
+}

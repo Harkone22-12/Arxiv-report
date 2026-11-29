@@ -1,0 +1,7 @@
+{
+  "description": "Test runs of the Semantic Scholar client before the full crawl (2 Nov 2026, with an API key), from the notes of src/03_references.ipynb. The full run is read from references_log.csv.",
+  "runs": [
+    {"client": "one request per paper", "papers": 90, "seconds_per_paper": 12.5, "requests_for_20000": 20000},
+    {"client": "batch of 100 papers", "papers": 1000, "seconds_per_paper": 0.11, "requests_for_20000": 200}
+  ]
+}

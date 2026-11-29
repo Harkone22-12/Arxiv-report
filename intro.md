@@ -1,3 +1,11 @@
+---
+authors:
+  - name: La Anh Hào - 24127361
+  - name: Võ Nguyễn Vân Anh - 24127016
+  - name: Lưu Minh Quân - 24127223
+  - name: Phạm Tấn Nhật Thịnh - 24127244
+---
+
 # arXiv Scraping & Mining — Group 10
 
 Report of **Group 10** for the arXiv project of **Introduction to Data Science** (Faculty of Information

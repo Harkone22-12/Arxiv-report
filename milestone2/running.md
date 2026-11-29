@@ -1,3 +1,9 @@
+---
+kernelspec:
+  name: python3
+  display_name: Python 3
+---
+
 # 2.5 Running the parser on 20,000 papers
 
 *Author: La Anh Hào · code: `src/15_run_parsing.ipynb`, `src/16_test_m2_1000_papers.ipynb`*
@@ -72,11 +78,60 @@ deduplication moved from 766,356 to **766,398** (out of 1,023,822 before dedupli
 elements from 10,042,014 to **10,042,052** (out of 12,928,391 tree nodes). The parser is locked at
 `13.9|10:team|11:team|12:team` for all Milestone 3 tables.
 
-| Parser | Date | Change | Papers re-parsed | Carry-over verification |
-|---|---|---|---|---|
-| `13.7` | 21 Nov 2026 | First full run on all 20,000 papers | 20,000 (2 h 47 min) | — |
-| `13.8` | 22 Nov 2026 | CR-only line endings (`10`) and nested macro definitions (`11`) | 1,775 flagged + 300 random (47 min) | 300/300 random unchanged; 436 flagged changed |
-| `13.9` | 27 Nov 2026 | REVTeX `\bibinfo` extraction (`12`, 41 tests) | 190 with `\BibitemOpen` (`REPARSE_13_9`) + verification sample (31 min main session) | Non-REVTeX sample (128/128) and all 20 manual-label papers unchanged |
+```{code-cell} python
+:tags: [remove-input]
+import json
+
+import pandas as pd
+import plotly.graph_objects as go
+
+import report_data as rd
+
+fixes = json.loads((rd.DATA_DIR / "m2_parser_fixes.json").read_text(encoding="utf-8"))
+sessions = pd.DataFrame([json.loads(line) for line in
+                         (rd.DATA_DIR / "m2_benchmark_sessions.jsonl").read_text(encoding="utf-8").splitlines()
+                         if line.strip()])
+sessions["parser"] = sessions["parser_version"].str.split("|").str[0]
+per_version = sessions.groupby("parser").agg(sessions=("session", "size"), papers=("papers", "sum"),
+                                              wall=("wall_seconds", "sum"))
+rows = []
+for v in fixes["versions"]:
+    s = per_version.loc[v["parser"]]
+    rows.append({"Parser": f"`{v['parser']}` ({v['date'][5:]})", "Change": v["change"],
+                 "Papers flagged / changed": f"{v['papers_flagged']:,} / "
+                                             + ("–" if v["papers_changed"] is None else f"{v['papers_changed']:,}"),
+                 "Log: sessions · papers · wall time": f"{int(s['sessions'])} · {int(s['papers']):,} · "
+                                                       f"{rd.hm(s['wall'])}",
+                 "Carry-over check": v["check"]})
+rd.table(pd.DataFrame(rows), "Table 2.9 – Parser versions. Papers flagged and changed come from the comparison "
+         "of two versions on the same files; sessions, papers parsed and wall time are read from "
+         "`m2_benchmark_sessions.jsonl` (test sessions of each version included).")
+
+from plotly.subplots import make_subplots
+
+f = pd.DataFrame(fixes["fixes"])
+groups = list(dict.fromkeys(f["parser"]))
+fig = make_subplots(rows=1, cols=len(groups), horizontal_spacing=0.12,
+                    subplot_titles=[f"Parser {p}" for p in groups])
+for col, parser in enumerate(groups, start=1):
+    part = f[f["parser"] == parser]
+    for column, colour, name in (("before", rd.ORANGE, "before the fix"), ("after", rd.BLUE, "after the fix")):
+        fig.add_trace(go.Bar(x=part["short"].str.replace(" ", "<br>", n=1), y=part[column], name=name, marker_color=colour,
+                             showlegend=col == 1, legendgroup=name,
+                             text=[f"{v:,}" for v in part[column]], textposition="outside", cliponaxis=False,
+                             customdata=part["metric"],
+                             hovertemplate="%{customdata}<br>" + name + ": %{y:,}<extra></extra>"),
+                      row=1, col=col)
+    fig.update_yaxes(range=[0, part[["before", "after"]].max().max() * 1.25], row=1, col=col)
+fig.update_layout(barmode="group", title="What each parser fix changed",
+                  legend=dict(orientation="h", yanchor="top", y=-0.2, xanchor="center", x=0.5))
+fig.update_xaxes(tickangle=0)
+fig.update_yaxes(title_text="Count", row=1, col=1)
+rd.show(fig, height=420, margin=dict(l=50, r=20, t=75, b=95))
+rd.figure_caption("Figure 2.1 – The edge cases found after the first full run and their effect, measured by "
+                  "comparing the outputs of the two parser versions. Each fix re-parsed only the papers whose "
+                  "files can trigger it, so a later fix never had to wait for a new full pass of 2 h 47 min.")
+```
 
 ## 2.5.4 Output and checks
 
