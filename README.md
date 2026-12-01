@@ -127,7 +127,7 @@ An interrupted run is resumed by the same command (`m2_edge_checkpoint.jsonl` in
 files from `--out` into `data/` when it reports that all papers are done.
 
 It writes `m2_edge_cases.csv` (one row per version with LaTeX) and `m2_bib_fields.csv` (fields present per
-reference source). Sections 3.6 and 3.7 of chapter 3 appear only when these two files are in `data/`.
+reference source). Sections 3.6 and 3.7 of chapter 3 are built from these two files.
 
 ### Milestone 3
 

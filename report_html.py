@@ -86,7 +86,7 @@ def caption(text, folder):
     body = to_html(text, folder).removeprefix("<p>").removesuffix("</p>")
     number = re.match(r"\s*(Table|Figure)\s+(\d+(?:\.\d+)*)", text)
     anchor = f' id="{number.group(1).lower()}-{number.group(2).replace(".", "-")}"' if number else ""
-    display(HTML(f'<p class="caption"{anchor} style="font-style:italic;color:#55534e;margin:0.4em 0;">'
+    display(HTML(f'<p class="caption"{anchor} style="font-style:italic;opacity:0.8;margin:0.4em 0;">'
                  f"{body}</p>"))
 
 
